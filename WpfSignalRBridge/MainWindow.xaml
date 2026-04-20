@@ -1,0 +1,178 @@
+<Window x:Class="WpfSignalRBridge.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:WpfSignalRBridge.Converters"
+        xmlns:oxy="http://oxyplot.org/wpf"
+        Title="SignalR + WCF Bridge Sample"
+        Width="1100"
+        Height="780"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <conv:ChangePercentToBrushConverter x:Key="ChangePercentToBrushConverter" />
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="2*" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Margin="0,0,0,12"
+                Padding="12"
+                BorderBrush="#FF2A7E62"
+                BorderThickness="1"
+                CornerRadius="6"
+                Background="#FFE9F9F3">
+            <StackPanel>
+                <TextBlock FontSize="18"
+                           FontWeight="Bold"
+                           Text="WCF Server Calls Through SignalR" />
+                <TextBlock Margin="0,6,0,0"
+                           Text="Start StockDataFeeder first, then WcfServer. This WPF app hosts SignalR at http://localhost:5056/bridgeHub and displays live stock updates from WCF."
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Grid.Column="0" Header="Regular WCF Operations" Margin="0,0,8,0">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,8,8" VerticalAlignment="Center" Text="Message:" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Name="MessageTextBox" Margin="0,0,0,8" Text="Hello from WPF via SignalR" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,8,8" VerticalAlignment="Center" Text="Numbers:" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Width="70" Name="LeftNumberTextBox" Text="7" />
+                        <TextBlock Margin="8,0" VerticalAlignment="Center" Text="+" />
+                        <TextBox Width="70" Name="RightNumberTextBox" Text="5" />
+                    </StackPanel>
+
+                    <Button Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="0,8,0,0"
+                            HorizontalAlignment="Left"
+                            Padding="12,6"
+                            Content="Invoke Regular Function"
+                            Click="InvokeRegular_Click" />
+                </Grid>
+            </GroupBox>
+
+            <GroupBox Grid.Column="1" Header="Duplex Callback Operations" Margin="8,0,0,0">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,8,8" VerticalAlignment="Center" Text="Client Name:" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Name="ClientNameTextBox" Margin="0,0,0,8" Text="WpfBridgeClient" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,8,8" VerticalAlignment="Center" Text="Steps/Delay:" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Width="70" Name="StepsTextBox" Text="8" />
+                        <TextBlock Margin="8,0" VerticalAlignment="Center" Text="steps /" />
+                        <TextBox Width="80" Margin="8,0,0,0" Name="DelayTextBox" Text="500" />
+                        <TextBlock Margin="8,0" VerticalAlignment="Center" Text="ms" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Orientation="Horizontal">
+                        <Button Margin="0,0,8,0"
+                                Padding="12,6"
+                                Content="Start Callback Job"
+                                Click="StartCallback_Click" />
+                        <Button Padding="12,6"
+                                Content="Stop Callback"
+                                Click="StopCallback_Click" />
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+        </Grid>
+
+        <GroupBox Grid.Row="2" Header="Stock Streaming Scenario" Margin="0,0,0,12">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Text="Chart Stock:" />
+                <ComboBox Grid.Column="1"
+                          Name="ChartStockComboBox"
+                          Width="120"
+                          Margin="0,0,16,0"
+                          SelectionChanged="ChartStockComboBox_SelectionChanged" />
+                <TextBlock Grid.Column="2"
+                           VerticalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Foreground="#FF2A7E62"
+                           Text="Auto mode: streaming starts automatically after connection." />
+            </Grid>
+        </GroupBox>
+
+        <Grid Grid.Row="3" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*" />
+                <ColumnDefinition Width="1.4*" />
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Grid.Column="0" Header="Stocks Data Grid" Margin="0,0,8,0">
+                <DataGrid Name="StocksDataGrid"
+                          Margin="8"
+                          IsReadOnly="True"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Stock Name" Binding="{Binding StockName}" Width="*" />
+                        <DataGridTextColumn Header="Previous Value" Binding="{Binding PreviousValueText}" Width="*" />
+                        <DataGridTextColumn Header="Current Value" Binding="{Binding CurrentValueText}" Width="*" />
+                        <DataGridTemplateColumn Header="Change %" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Padding="4"
+                                            Background="{Binding ChangePercent, Converter={StaticResource ChangePercentToBrushConverter}}">
+                                        <TextBlock HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding ChangePercentText}" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
+
+            <GroupBox Grid.Column="1" Header="Dynamic Candlestick Chart" Margin="8,0,0,0">
+                <oxy:PlotView Margin="8" Model="{Binding CandlePlotModel}" />
+            </GroupBox>
+        </Grid>
+
+        <GroupBox Grid.Row="4" Header="Live Output (SignalR client events)">
+            <ListBox Name="EventsListBox"
+                     FontFamily="Consolas"
+                     HorizontalContentAlignment="Stretch" />
+        </GroupBox>
+    </Grid>
+</Window>

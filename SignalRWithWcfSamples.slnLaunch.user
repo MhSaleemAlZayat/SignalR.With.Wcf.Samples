@@ -1,0 +1,19 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "StockDataFeeder\\StockDataFeeder.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "WCFServer\\WCFServer.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "WpfSignalRBridge\\WpfSignalRBridge.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
